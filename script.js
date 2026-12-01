@@ -1,5 +1,4 @@
 const AppState = {
-    currentLang: 'en',
     currentTheme: 'dark',
     currentSection: 'home',
     isMenuOpen: false,
@@ -12,87 +11,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initializeApp() {
     loadPreferences();
-    initLanguage();
     initTheme();
     initNavigation();
     initScrollEffects();
     initFormHandlers();
     initMobileMenu();
-    updateLanguageUI();
     updateThemeUI();
     AppState.isLoaded = true;
 }
 
 function loadPreferences() {
-    const savedLang = localStorage.getItem('portfolio-lang');
     const savedTheme = localStorage.getItem('portfolio-theme');
-    if (savedLang) AppState.currentLang = savedLang;
     if (savedTheme) AppState.currentTheme = savedTheme;
-}
-
-function initLanguage() {
-    const langToggle = document.getElementById('langToggle');
-    if (langToggle) {
-        langToggle.addEventListener('click', toggleLanguage);
-    }
-    setLanguage(AppState.currentLang);
-}
-
-function toggleLanguage() {
-    const newLang = AppState.currentLang === 'en' ? 'ar' : 'en';
-    setLanguage(newLang);
-    localStorage.setItem('portfolio-lang', newLang);
-}
-
-function setLanguage(lang) {
-    AppState.currentLang = lang;
-    const html = document.documentElement;
-    const body = document.body;
-
-    if (lang === 'ar') {
-        html.setAttribute('lang', 'ar');
-        html.setAttribute('dir', 'rtl');
-        body.setAttribute('data-lang', 'ar');
-        body.setAttribute('data-dir', 'rtl');
-    } else {
-        html.setAttribute('lang', 'en');
-        html.setAttribute('dir', 'ltr');
-        body.setAttribute('data-lang', 'en');
-        body.setAttribute('data-dir', 'ltr');
-    }
-    updateLanguageUI();
-}
-
-function updateLanguageUI() {
-    const textElements = document.querySelectorAll('[data-text-en], [data-text-ar]');
-    textElements.forEach(element => {
-        const enText = element.getAttribute('data-text-en');
-        const arText = element.getAttribute('data-text-ar');
-        if (AppState.currentLang === 'ar' && arText) {
-            element.textContent = arText;
-        } else if (AppState.currentLang === 'en' && enText) {
-            element.textContent = enText;
-        }
-    });
-
-    const placeholderElements = document.querySelectorAll('[data-placeholder-en], [data-placeholder-ar]');
-    placeholderElements.forEach(element => {
-        const enPlaceholder = element.getAttribute('data-placeholder-en');
-        const arPlaceholder = element.getAttribute('data-placeholder-ar');
-        if (AppState.currentLang === 'ar' && arPlaceholder) {
-            element.setAttribute('placeholder', arPlaceholder);
-        } else if (AppState.currentLang === 'en' && enPlaceholder) {
-            element.setAttribute('placeholder', enPlaceholder);
-        }
-    });
-
-    const langToggle = document.getElementById('langToggle');
-    if (langToggle) {
-        const langText = langToggle.querySelector('.lang-text');
-        if (langText) {
-            langText.textContent = AppState.currentLang === 'en' ? 'AR' : 'EN';
-        }
-    }
 }
 
 function initTheme() {
@@ -150,8 +80,12 @@ function initNavigation() {
         });
     });
 
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('scroll', updateHeaderOnScroll);
+    let ticking = false;                                        // one scroll update per frame
+    window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { handleScroll(); updateHeaderOnScroll(); ticking = false; });
+    }, { passive: true });
 }
 
 function handleScroll() {
@@ -225,18 +159,38 @@ function initFormHandlers() {
     }
 }
 
-function handleFormSubmit(e) {
+// Where messages go. Create a free form at formspree.io (or web3forms.com) and paste its URL here,
+// e.g. 'https://formspree.io/f/abcdwxyz'. If left empty, the form opens the visitor's email app instead.
+const CONTACT_ENDPOINT = '';
+const CONTACT_EMAIL = 'mwaniki.lenymax@gmail.com';
+
+async function handleFormSubmit(e) {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData);
-    console.log('Form submitted:', data);
+    const form = e.target;
+    const status = document.getElementById('formStatus');
+    const say = (text, cls) => { if (status) { status.textContent = text; status.className = 'form-status ' + (cls || ''); } };
+    const data = Object.fromEntries(new FormData(form));
+    if (data._gotcha) return;                                   // spam bots fill the hidden field
 
-    const message = AppState.currentLang === 'ar'
-        ? 'تم إرسال الرسالة بنجاح!'
-        : 'Message sent successfully!';
-
-    alert(message);
-    e.target.reset();
+    if (!CONTACT_ENDPOINT) {                                    // fallback: open the visitor's email app
+        const body = encodeURIComponent(`${data.message}\n\n— ${data.name} (${data.email})`);
+        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(data.subject || 'Portfolio enquiry')}&body=${body}`;
+        say('Opening your email app to send the message…', 'ok');
+        return;
+    }
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    say('Sending…');
+    try {
+        const res = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+        if (!res.ok) throw new Error('bad status');
+        say("Message sent. Thank you, I'll reply soon!", 'ok');
+        form.reset();
+    } catch (err) {
+        say(`Could not send. Please email me at ${CONTACT_EMAIL}.`, 'err');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
 }
 
 function initMobileMenu() {
@@ -249,7 +203,7 @@ function initMobileMenu() {
         const navMenu = document.getElementById('navMenu');
         const menuToggle = document.getElementById('menuToggle');
 
-        if (AppState.isMenuOpen &&
+        if (AppState.isMenuOpen && navMenu && menuToggle &&
             !navMenu.contains(e.target) &&
             !menuToggle.contains(e.target)) {
             toggleMobileMenu();
@@ -268,12 +222,13 @@ function toggleMobileMenu() {
 
     if (menuToggle) {
         menuToggle.classList.toggle('active', AppState.isMenuOpen);
+        menuToggle.setAttribute('aria-expanded', String(AppState.isMenuOpen));
     }
 }
 
 function generateParticles() {
     const particlesContainer = document.getElementById('particles');
-    if (!particlesContainer) return;
+    if (!particlesContainer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const codeSymbols = ['{', '}', '[', ']', '(', ')', '<', '>', '/', '*', '=', '+', '-', ';', ':', '&', '|', '%', '$', '#', '@'];
     const particleCount = 20;
@@ -295,3 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && AppState.isMenuOpen) toggleMobileMenu();
+});
