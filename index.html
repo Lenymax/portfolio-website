@@ -1496,7 +1496,7 @@
 <body class="body-main" data-theme="dark">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- Loading Screen -->
+<!-- Loading Screen -->
     <div class="loader-screen" id="loader">
         <div class="loader-content">
             <div class="loader-code-text">
@@ -1513,6 +1513,19 @@
             </div>
             <div class="loader-percentage" id="loaderPercent">0%</div>
         </div>
+        <script>
+            setTimeout(function () {
+                var l = document.getElementById('loader');
+                var p = document.getElementById('loaderPercent');
+                if (p) p.textContent = '100%';
+                if (l) {
+                    l.style.opacity = '0';
+                    l.style.pointerEvents = 'none';
+                    l.classList.add('hidden');
+                    setTimeout(function () { l.style.display = 'none'; }, 300);
+                }
+            }, 1500);
+        </script>
     </div>
 
     <!-- Navigation Header -->
