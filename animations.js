@@ -33,20 +33,23 @@ function animateElement(element, props, options = {}) {
     });
 }
 
-window.addEventListener('load', () => {
-    setTimeout(() => {
-        initLoaderAnimation();
-    }, 100);
-});
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Start as soon as the page structure is ready (was: wait for every font/CDN file to finish)
+document.addEventListener('DOMContentLoaded', initLoaderAnimation);
 
 function initLoaderAnimation() {
     const loader = document.getElementById('loader');
     const loaderPercent = document.getElementById('loaderPercent');
     if (!loader || !loaderPercent) return;
+    if (prefersReducedMotion || typeof anime === 'undefined') {   // no animation library or user prefers less motion
+        loader.classList.add('hidden');
+        showFinalValues();
+        return;
+    }
 
     let progress = 0;
     const progressInterval = setInterval(() => {
-        progress += Math.random() * 15;
+        progress += 25 + Math.random() * 25;
         if (progress >= 100) {
             progress = 100;
             clearInterval(progressInterval);
@@ -55,7 +58,7 @@ function initLoaderAnimation() {
                     anime({
                         targets: loader,
                         opacity: [1, 0],
-                        duration: 500,
+                        duration: 250,
                         easing: 'easeInOutQuad',
                         complete: () => {
                             loader.classList.add('hidden');
@@ -66,12 +69,12 @@ function initLoaderAnimation() {
                     loader.classList.add('hidden');
                     initPageAnimations();
                 }
-            }, 300);
+            }, 100);
         }
         if (loaderPercent) {
             loaderPercent.textContent = Math.floor(progress) + '%';
         }
-    }, 100);
+    }, 60);
 }
 
 function initPageAnimations() {
@@ -225,7 +228,6 @@ function initSkillAnimations() {
             if (entry.isIntersecting) {
                 const skillItem = entry.target;
                 const progressBar = skillItem.querySelector('.skill-progress');
-                const percentElement = skillItem.querySelector('.skill-percent');
                 const percent = parseInt(skillItem.getAttribute('data-percent') || 0);
 
                 if (progressBar && typeof anime !== 'undefined') {
@@ -235,19 +237,6 @@ function initSkillAnimations() {
                         duration: 2000,
                         easing: 'easeOutExpo',
                         delay: 300
-                    });
-
-                    anime({
-                        targets: { value: 0 },
-                        value: percent,
-                        duration: 2000,
-                        easing: 'easeOutExpo',
-                        delay: 300,
-                        update: function (anim) {
-                            if (percentElement) {
-                                percentElement.textContent = Math.floor(anim.animatables[0].target.value) + '%';
-                            }
-                        }
                     });
                 }
                 observer.unobserve(skillItem);
@@ -471,3 +460,12 @@ window.Animations = {
     initParallax,
     initSmoothScroll
 };
+// Fallback so numbers and skill bars still show real values without animation (reduced motion / CDN blocked)
+function showFinalValues() {
+    document.querySelectorAll('.stat-number[data-count]').forEach(el => { el.textContent = el.getAttribute('data-count'); });
+    document.querySelectorAll('.skill-item').forEach(item => {
+        const p = item.getAttribute('data-percent') || 0;
+        const bar = item.querySelector('.skill-progress');
+        if (bar) bar.style.width = p + '%';
+    });
+}
