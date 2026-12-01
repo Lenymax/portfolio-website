@@ -1,27 +1,23 @@
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="theme-color" content="#0f172a">
     <title>Mwaniki Lenymax Mureithi - Actuarial Graduate & Risk Analyst</title>
     <link rel="stylesheet" href="style.css">
-
-    <!-- Tailwind CSS (CDN for development only) -->
-    <script>
-        // Suppress Tailwind CDN warning
-        if (typeof console !== 'undefined' && console.warn) {
-            const originalWarn = console.warn;
-            console.warn = function (...args) {
-                if (args[0] && typeof args[0] === 'string' && args[0].includes('tailwindcss.com')) {
-                    return; // Suppress Tailwind CDN warning
-                }
-                originalWarn.apply(console, args);
-            };
-        }
+    <meta name="description" content="Nairobi-based actuarial science graduate (JKUAT, IFoA student) specialising in risk, compliance, credit scoring and data analytics for insurance and finance.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Mwaniki Lenymax Mureithi - Actuarial Graduate & Risk Analyst">
+    <meta property="og:description" content="Risk analysis, compliance, credit scoring and data analytics for insurance, banking and SACCOs.">
+    <!-- TODO: add <meta property="og:image" content="https://YOUR-SITE/images/preview.jpg"> (1200x630) so links look good on WhatsApp/LinkedIn -->
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c084fc' font-family='monospace'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Mwaniki Lenymax Mureithi","jobTitle":"Actuarial Analyst, Risk & Compliance","alumniOf":"Jomo Kenyatta University of Agriculture and Technology","address":{"@type":"PostalAddress","addressLocality":"Nairobi","addressCountry":"KE"},"sameAs":["https://www.linkedin.com/in/mwaniki-lenymax-2716b6226","https://github.com/Lenymax"]}
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <noscript><style>.loader-screen{display:none!important}</style></noscript>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,11 +29,10 @@
         href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Fira+Code:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body class="body-main" data-theme="dark" data-lang="en" data-dir="ltr">
+<body class="body-main" data-theme="dark">
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- Loading Screen -->
     <div class="loader-screen" id="loader">
@@ -71,40 +66,36 @@
 
             <div class="nav-menu" id="navMenu">
                 <a href="#home" class="nav-link active" data-section="home">
-                    <i class="fas fa-home"></i>
-                    <span class="nav-text" data-text-en="Home" data-text-ar="الرئيسية">Home</span>
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span class="nav-text">Home</span>
                 </a>
                 <a href="#about" class="nav-link" data-section="about">
-                    <i class="fas fa-user"></i>
-                    <span class="nav-text" data-text-en="About" data-text-ar="عني">About</span>
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                    <span class="nav-text">About</span>
                 </a>
                 <a href="#skills" class="nav-link" data-section="skills">
-                    <i class="fas fa-code"></i>
-                    <span class="nav-text" data-text-en="Skills" data-text-ar="المهارات">Skills</span>
+                    <i class="fas fa-code" aria-hidden="true"></i>
+                    <span class="nav-text">Skills</span>
                 </a>
                 <a href="#experience" class="nav-link" data-section="experience">
-                    <i class="fas fa-briefcase"></i>
-                    <span class="nav-text" data-text-en="Experience" data-text-ar="الخبرة">Experience</span>
+                    <i class="fas fa-briefcase" aria-hidden="true"></i>
+                    <span class="nav-text">Experience</span>
                 </a>
                 <a href="#projects" class="nav-link" data-section="projects">
-                    <i class="fas fa-rocket"></i>
-                    <span class="nav-text" data-text-en="Projects" data-text-ar="المشاريع">Projects</span>
+                    <i class="fas fa-rocket" aria-hidden="true"></i>
+                    <span class="nav-text">Projects</span>
                 </a>
                 <a href="#contact" class="nav-link" data-section="contact">
-                    <i class="fas fa-envelope"></i>
-                    <span class="nav-text" data-text-en="Contact" data-text-ar="التواصل">Contact</span>
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
+                    <span class="nav-text">Contact</span>
                 </a>
             </div>
 
             <div class="nav-controls">
-                <button class="lang-toggle" id="langToggle" title="Toggle Language">
-                    <i class="fas fa-language"></i>
-                    <span class="lang-text">AR</span>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme" title="Toggle Theme">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
                 </button>
-                <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
-                    <i class="fas fa-moon"></i>
-                </button>
-                <button class="menu-toggle" id="menuToggle" title="Toggle Menu">
+                <button class="menu-toggle" id="menuToggle" title="Toggle Menu" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -114,7 +105,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" id="main">
 
         <!-- Hero Section -->
         <section id="home" class="hero-section">
@@ -126,8 +117,7 @@
             <div class="hero-container">
                 <div class="hero-content">
                     <div class="hero-greeting">
-                        <span class="greeting-text" data-text-en="Hello, I'm Mwaniki Lenymax Mureithi"
-                            data-text-ar="مرحباً، أنا">Hello, I'm</span>
+                        <span class="greeting-text">Hello, I'm Mwaniki Lenymax Mureithi</span>
                         <span class="greeting-cursor">|</span>
                     </div>
 
@@ -140,16 +130,10 @@
                     <div class="hero-title">
                         <span class="title-prefix">//</span>
                         <span class="title-text"
-                            data-text-en="BSc Actuarial Science (JKUAT) • IFoA Student Member • Data Analytics">BSc
-                            Actuarial Science (JKUAT) • IFoA Student Member • Data Analytics</span>
+                           >BSc Actuarial Science (JKUAT) • IFoA Student Member • Data Analytics</span>
                     </div>
 
-                    <p class="hero-description"
-                        data-text-en="I combine quantitative modeling, financial risk analysis, and data analytics to solve real-world problems in insurance, banking, and risk compliance."
-                        data-text-ar="أجمع بين النمذجة الكمية، وتحليل المخاطر المالية، وتحليل البيانات لحل مشاكل العالم الحقيقي في التأمين، والخدمات المصرفية، والامتثال للمخاطر.">
-                        I combine quantitative modeling, financial risk analysis, and data analytics to solve real-world
-                        problems in insurance, banking, and risk compliance.
-                    </p>
+                    <p class="hero-description">I combine quantitative modeling, financial risk analysis, and data analytics to solve real-world problems in insurance, banking, and risk compliance.</p>
 
                     <p class="hero-focus">
                         Focused on transforming data and risk metrics into actionable insights for financial institutions.
@@ -157,25 +141,30 @@
 
                     <div class="hero-buttons">
                         <a href="#contact" class="btn btn-primary">
-                            <span data-text-en="Get In Touch" data-text-ar="تواصل معي">Get In Touch</span>
-                            <i class="fas fa-arrow-right"></i>
+                            <span>Get In Touch</span>
+                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </a>
                         <a href="#projects" class="btn btn-secondary">
-                            <span data-text-en="View Projects" data-text-ar="عرض المشاريع">View Projects</span>
-                            <i class="fas fa-code"></i>
+                            <span>View Projects</span>
+                            <i class="fas fa-code" aria-hidden="true"></i>
                         </a>
                     </div>
 
+                    <!-- CV button: upload your PDF to /assets/ then remove these comment markers
+                    <div class="hero-buttons" style="margin-top:12px">
+                        <a href="assets/Mwaniki_Lenymax_CV.pdf" download class="btn btn-secondary"><span>Download CV</span><i class="fas fa-download" aria-hidden="true"></i></a>
+                    </div>
+                    -->
                     <div class="hero-social">
-                        <a href="https://github.com/Lenymax/Lenymax" target="_blank" class="social-icon" title="GitHub">
-                            <i class="fab fa-github"></i>
+                        <a href="https://github.com/Lenymax/Lenymax" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="GitHub" title="GitHub">
+                            <i class="fab fa-github" aria-hidden="true"></i>
                         </a>
-                        <a href="https://www.linkedin.com/in/mwaniki-lenymax-2716b6226" target="_blank"
-                            class="social-icon" title="LinkedIn">
-                            <i class="fab fa-linkedin-in"></i>
+                        <a href="https://www.linkedin.com/in/mwaniki-lenymax-2716b6226" target="_blank" rel="noopener noreferrer"
+                            class="social-icon" aria-label="LinkedIn" title="LinkedIn">
+                            <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                         </a>
-                        <a href="mailto:mwaniki.lenymax@gmail.com" class="social-icon" title="Email">
-                            <i class="fas fa-envelope"></i>
+                        <a href="mailto:mwaniki.lenymax@gmail.com" class="social-icon" aria-label="Email" title="Email">
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -185,27 +174,28 @@
                         <div class="profile-image-glow"></div>
                         <div class="profile-image-frame">
                             <div class="profile-image" id="profileImage">
+                                <img src="images/profile.jpg" alt="Portrait of Mwaniki Lenymax Mureithi" width="400" height="400" onerror="this.remove()">
                                 <div class="profile-placeholder">
-                                    <i class="fas fa-chart-line"></i>
+                                    <i class="fas fa-chart-line" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </div>
                         <div class="floating-badge badge-1">
-                            <i class="fas fa-chart-line"></i>
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
                             <div class="badge-content">
                                 <span class="badge-title">Data Analytics</span>
                                 <span class="badge-libs">Excel, Python, SQL</span>
                             </div>
                         </div>
                         <div class="floating-badge badge-2">
-                            <i class="fas fa-shield-halved"></i>
+                            <i class="fas fa-shield-halved" aria-hidden="true"></i>
                             <div class="badge-content">
                                 <span class="badge-title">Risk & Compliance</span>
                                 <span class="badge-libs">KYC/AML, Audit Review, Controls</span>
                             </div>
                         </div>
                         <div class="floating-badge badge-3">
-                            <i class="fas fa-calculator"></i>
+                            <i class="fas fa-calculator" aria-hidden="true"></i>
                             <div class="badge-content">
                                 <span class="badge-title">Actuarial Science</span>
                                 <span class="badge-libs">IFoA (CM1 & CS1), JKUAT</span>
@@ -219,7 +209,7 @@
                 <div class="scroll-mouse">
                     <div class="scroll-wheel"></div>
                 </div>
-                <span class="scroll-text" data-text-en="Scroll Down" data-text-ar="انتقل للأسفل">Scroll Down</span>
+                <span class="scroll-text">Scroll Down</span>
             </div>
         </section>
 
@@ -230,7 +220,7 @@
                     <span class="section-number">01</span>
                     <h2 class="section-title">
                         <span class="title-bracket">&lt;</span>
-                        <span class="title-text" data-text-en="About Me" data-text-ar="عني">About Me</span>
+                        <span class="title-text">About Me</span>
                         <span class="title-bracket">/&gt;</span>
                     </h2>
                     <div class="section-line"></div>
@@ -239,32 +229,21 @@
                 <div class="about-content">
                     <div class="about-text-wrapper">
                         <div class="about-intro">
-                            <p class="about-text"
-                                data-text-en="I am an Actuarial Science graduate from Jomo Kenyatta University of Agriculture and Technology (JKUAT) and a student member of the Institute and Faculty of Actuaries (IFoA). Currently serving as a Risk and Compliance Intern at Bimas Kenya, I leverage Python, SQL, and Advanced Excel to conduct risk analysis, verify financial records, and monitor regulatory compliance. My background bridges rigorous quantitative methods with practical financial operations."
-                                data-text-ar="أنا خريج علم التأمين من جامعة جومو كينيا للزراعة والتكنولوجيا وعضو طلابي في معهد وكيلاء التأمين. أعمل حالياً كمتدرب للمخاطر والامتثال في بيماس كينيا، حيث أستفيد من Python و SQL و Excel لإجراء تحليل المخاطر، والتحقق من السجلات المالية، ومراقبة الامتثال التنظيمي.">
-                                I am an Actuarial Science graduate from Jomo Kenyatta University of Agriculture and
-                                Technology (JKUAT) and a student member of the Institute and Faculty of Actuaries (IFoA).
-                                Currently serving as a Risk and Compliance Intern at Bimas Kenya, I leverage Python, SQL,
-                                and Advanced Excel to conduct risk analysis, verify financial records, and monitor
-                                regulatory compliance. My background bridges rigorous quantitative methods with practical
-                                financial operations.
-                            </p>
+                            <p class="about-text">I am an Actuarial Science graduate from Jomo Kenyatta University of Agriculture and Technology (JKUAT) and a student member of the Institute and Faculty of Actuaries (IFoA). Currently serving as a Risk and Compliance Intern at Bimas Kenya, I leverage Python, SQL, and Advanced Excel to conduct risk analysis, verify financial records, and monitor regulatory compliance. My background bridges rigorous quantitative methods with practical financial operations.</p>
                         </div>
 
                         <div class="about-stats">
                             <div class="stat-item">
                                 <div class="stat-number" data-count="4">0</div>
-                                <div class="stat-label" data-text-en="Projects" data-text-ar="مشروع">Projects</div>
+                                <div class="stat-label">Projects</div>
                             </div>
                             <div class="stat-item">
                                 <div class="stat-number" data-count="2">0</div>
-                                <div class="stat-label" data-text-en="Professional Roles"
-                                    data-text-ar="الأدوار المهنية">Professional Roles</div>
+                                <div class="stat-label">Professional Roles</div>
                             </div>
                             <div class="stat-item">
                                 <div class="stat-number" data-count="6">0</div>
-                                <div class="stat-label" data-text-en="Tools & Tech" data-text-ar="الأدوات">Tools & Tech
-                                </div>
+                                <div class="stat-label">Tools & Tech</div>
                             </div>
                         </div>
                     </div>
@@ -319,7 +298,7 @@
                     <span class="section-number">02</span>
                     <h2 class="section-title">
                         <span class="title-bracket">&lt;</span>
-                        <span class="title-text" data-text-en="Skills" data-text-ar="المهارات">Skills</span>
+                        <span class="title-text">Skills</span>
                         <span class="title-bracket">/&gt;</span>
                     </h2>
                     <div class="section-line"></div>
@@ -327,40 +306,39 @@
 
                 <div class="skills-grid">
                     <div class="skill-category">
-                        <h3 class="category-title" data-text-en="Data Analysis & Tools" data-text-ar="تحليل البيانات">Data
-                            Analysis & Tools</h3>
+                        <h3 class="category-title">Data Analysis & Tools</h3>
                         <div class="skill-items">
-                            <div class="skill-item" data-skill="Python" data-percent="85">
+                            <div class="skill-item" data-skill="Python" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Python (Pandas, NumPy, Scikit-learn)</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="SQL" data-percent="75">
+                            <div class="skill-item" data-skill="SQL" data-level="Intermediate" data-percent="50">
                                 <div class="skill-header">
                                     <span class="skill-name">SQL</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Intermediate</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Power BI" data-percent="70">
+                            <div class="skill-item" data-skill="Power BI" data-level="Intermediate" data-percent="50">
                                 <div class="skill-header">
                                     <span class="skill-name">Power BI / Tableau</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Intermediate</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Advanced Excel" data-percent="92">
+                            <div class="skill-item" data-skill="Advanced Excel" data-level="Advanced" data-percent="100">
                                 <div class="skill-header">
                                     <span class="skill-name">Advanced Excel & Dashboards</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Advanced</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
@@ -370,41 +348,39 @@
                     </div>
 
                     <div class="skill-category">
-                        <h3 class="category-title" data-text-en="Actuarial & Risk" data-text-ar="الخلفية">Actuarial &
-                            Risk Management
-                        </h3>
+                        <h3 class="category-title">Actuarial & Risk</h3>
                         <div class="skill-items">
-                            <div class="skill-item" data-skill="Risk Analysis" data-percent="88">
+                            <div class="skill-item" data-skill="Risk Analysis" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Risk & Compliance Assessment</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Financial Modelling" data-percent="85">
+                            <div class="skill-item" data-skill="Financial Modelling" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Financial Modelling & Valuation</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Insurance Claims Forecasting" data-percent="80">
+                            <div class="skill-item" data-skill="Insurance Claims Forecasting" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Insurance Claims & Actuarial Math</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Credit Risk Scoring" data-percent="82">
+                            <div class="skill-item" data-skill="Credit Risk Scoring" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Credit Risk & Loan Compliance</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
@@ -414,31 +390,30 @@
                     </div>
 
                     <div class="skill-category">
-                        <h3 class="category-title" data-text-en="Compliance & Operations" data-text-ar="الأدوات وغيرها">
-                            Compliance & Operations</h3>
+                        <h3 class="category-title">Compliance & Operations</h3>
                         <div class="skill-items">
-                            <div class="skill-item" data-skill="KYC/AML" data-percent="85">
+                            <div class="skill-item" data-skill="KYC/AML" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">KYC/AML Compliance Screening</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Reporting" data-percent="90">
+                            <div class="skill-item" data-skill="Reporting" data-level="Advanced" data-percent="100">
                                 <div class="skill-header">
                                     <span class="skill-name">Regulatory Reporting & Auditing</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Advanced</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
                                 </div>
                             </div>
-                            <div class="skill-item" data-skill="Documentation" data-percent="88">
+                            <div class="skill-item" data-skill="Documentation" data-level="Proficient" data-percent="75">
                                 <div class="skill-header">
                                     <span class="skill-name">Document Verification & Control</span>
-                                    <span class="skill-percent">0%</span>
+                                    <span class="skill-percent skill-level">Proficient</span>
                                 </div>
                                 <div class="skill-bar">
                                     <div class="skill-progress"></div>
@@ -447,9 +422,9 @@
                         </div>
                     </div>
                 </div>
+                <p class="skills-legend"><strong>Advanced</strong> used daily and can teach it &nbsp;•&nbsp; <strong>Proficient</strong> works independently &nbsp;•&nbsp; <strong>Intermediate</strong> working knowledge &nbsp;•&nbsp; <strong>Learning</strong> actively studying</p>
             </div>
         </section>
-
         <!-- Experience Section -->
         <section id="experience" class="section experience-section">
             <div class="section-container">
@@ -457,7 +432,7 @@
                     <span class="section-number">03</span>
                     <h2 class="section-title">
                         <span class="title-bracket">&lt;</span>
-                        <span class="title-text" data-text-en="Experience" data-text-ar="الخبرة">Experience</span>
+                        <span class="title-text">Experience</span>
                         <span class="title-bracket">/&gt;</span>
                     </h2>
                     <div class="section-line"></div>
@@ -473,7 +448,7 @@
                             </div>
                             <h3 class="timeline-title">Risk & Compliance Intern</h3>
                             <div class="timeline-company">
-                                <i class="fas fa-building"></i>
+                                <i class="fas fa-building" aria-hidden="true"></i>
                                 Bimas Kenya - Headquarters, Embu
                             </div>
                             <p class="timeline-description">
@@ -481,15 +456,15 @@
                             </p>
                             <div class="timeline-achievements">
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Conducted pre-approval loan compliance and documentation verification</span>
                                 </div>
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Performed risk and credit checks using Metropol and Banking Relations systems</span>
                                 </div>
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Compiled weekly reports on collections, new customers, and loan disbursements</span>
                                 </div>
                             </div>
@@ -512,7 +487,7 @@
                             </div>
                             <h3 class="timeline-title">Data and Administrative Assistant (Industrial Attachment)</h3>
                             <div class="timeline-company">
-                                <i class="fas fa-building"></i>
+                                <i class="fas fa-building" aria-hidden="true"></i>
                                 Ollin Sacco Society Ltd - Kajiado Branch
                             </div>
                             <p class="timeline-description">
@@ -520,15 +495,15 @@
                             </p>
                             <div class="timeline-achievements">
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Verified financial data and calculated loan qualification amounts</span>
                                 </div>
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Executed teller transactions and registered new members</span>
                                 </div>
                                 <div class="achievement-item">
-                                    <i class="fas fa-check-circle"></i>
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span>Operated Microsoft Dynamics NAV, Smart Teller, and EDMS systems</span>
                                 </div>
                             </div>
@@ -552,7 +527,7 @@
                     <span class="section-number">04</span>
                     <h2 class="section-title">
                         <span class="title-bracket">&lt;</span>
-                        <span class="title-text" data-text-en="Projects" data-text-ar="المشاريع">Projects</span>
+                        <span class="title-text">Projects</span>
                         <span class="title-bracket">/&gt;</span>
                     </h2>
                     <div class="section-line"></div>
@@ -563,13 +538,13 @@
                         <div class="project-image">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Lenymax/hybrid-insurance-claims-prediction" target="_blank" class="project-link" title="View Code">
-                                        <i class="fab fa-github"></i>
+                                    <a href="https://github.com/Lenymax/hybrid-insurance-claims-prediction" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Code" title="View Code">
+                                        <i class="fab fa-github" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>
                             <div class="project-placeholder">
-                                <i class="fas fa-chart-pie"></i>
+                                <i class="fas fa-chart-pie" aria-hidden="true"></i>
                             </div>
                         </div>
                         <div class="project-content">
@@ -591,13 +566,13 @@
                         <div class="project-image">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Lenymax" target="_blank" class="project-link" title="View Code">
-                                        <i class="fab fa-github"></i>
+                                    <a href="https://github.com/Lenymax" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Code" title="View Code">
+                                        <i class="fab fa-github" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>
                             <div class="project-placeholder">
-                                <i class="fas fa-coins"></i>
+                                <i class="fas fa-coins" aria-hidden="true"></i>
                             </div>
                         </div>
                         <div class="project-content">
@@ -618,13 +593,13 @@
                         <div class="project-image">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Lenymax" target="_blank" class="project-link" title="View Code">
-                                        <i class="fab fa-github"></i>
+                                    <a href="https://github.com/Lenymax" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="View Code" title="View Code">
+                                        <i class="fab fa-github" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>
                             <div class="project-placeholder">
-                                <i class="fas fa-building-columns"></i>
+                                <i class="fas fa-building-columns" aria-hidden="true"></i>
                             </div>
                         </div>
                         <div class="project-content">
@@ -640,10 +615,30 @@
                             </div>
                         </div>
                     </div>
+                    <div class="project-card">
+                        <div class="project-image">
+                            <div class="project-placeholder">
+                                <i class="fas fa-store" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">DukaPulse: Business Copilot for Small Shops</h3>
+                            <p class="project-description">
+                                A point-of-sale and inventory app for small shops in Kenya that works offline and takes M-Pesa payments with server-side payment verification. I am building the profit, stock and loan-affordability analytics that turn a shop's daily sales into plain-language advice, applying actuarial cash-flow and risk thinking to small-business finance.
+                            </p>
+                            <div class="project-tags">
+                                <span class="tag">In development</span>
+                                <span class="tag">JavaScript</span>
+                                <span class="tag">Apps Script</span>
+                                <span class="tag">M-Pesa Daraja</span>
+                                <span class="tag">Offline-first PWA</span>
+                                <span class="tag">Risk Analytics</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
-
         <!-- Contact Section -->
         <section id="contact" class="section contact-section">
             <div class="section-container">
@@ -651,7 +646,7 @@
                     <span class="section-number">05</span>
                     <h2 class="section-title">
                         <span class="title-bracket">&lt;</span>
-                        <span class="title-text" data-text-en="Contact" data-text-ar="التواصل">Contact</span>
+                        <span class="title-text">Contact</span>
                         <span class="title-bracket">/&gt;</span>
                     </h2>
                     <div class="section-line"></div>
@@ -661,11 +656,10 @@
                     <div class="contact-info">
                         <div class="contact-item">
                             <div class="contact-icon">
-                                <i class="fas fa-envelope"></i>
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
                             </div>
                             <div class="contact-details">
-                                <h4 class="contact-label" data-text-en="Email" data-text-ar="البريد الإلكتروني">Email
-                                </h4>
+                                <h4 class="contact-label">Email</h4>
                                 <a href="mailto:mwaniki.lenymax@gmail.com"
                                     class="contact-value">mwaniki.lenymax@gmail.com</a>
                             </div>
@@ -673,7 +667,7 @@
 
                         <div class="contact-item">
                             <div class="contact-icon">
-                                <i class="fas fa-map-marker-alt"></i>
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                             </div>
                             <div class="contact-details">
                                 <h4 class="contact-label">Location</h4>
@@ -684,25 +678,23 @@
 
                     <form class="contact-form" id="contactForm">
                         <div class="form-group">
-                            <input type="text" class="form-input" placeholder="Name" data-placeholder-en="Name"
-                                data-placeholder-ar="الاسم" required>
+                            <input type="text" name="name" autocomplete="name" aria-label="Your name" class="form-input" placeholder="Name" required>
                         </div>
                         <div class="form-group">
-                            <input type="email" class="form-input" placeholder="Email" data-placeholder-en="Email"
-                                data-placeholder-ar="البريد الإلكتروني" required>
+                            <input type="email" name="email" autocomplete="email" aria-label="Your email" class="form-input" placeholder="Email" required>
                         </div>
                         <div class="form-group">
-                            <input type="text" class="form-input" placeholder="Subject" data-placeholder-en="Subject"
-                                data-placeholder-ar="الموضوع" required>
+                            <input type="text" name="subject" aria-label="Subject" class="form-input" placeholder="Subject" required>
                         </div>
                         <div class="form-group">
-                            <textarea class="form-input form-textarea" rows="5" placeholder="Message"
-                                data-placeholder-en="Message" data-placeholder-ar="الرسالة" required></textarea>
+                            <textarea name="message" aria-label="Your message" class="form-input form-textarea" rows="5" placeholder="Message" required></textarea>
                         </div>
+                        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <button type="submit" class="btn btn-primary btn-submit">
-                            <span data-text-en="Send Message" data-text-ar="إرسال الرسالة">Send Message</span>
-                            <i class="fas fa-paper-plane"></i>
+                            <span>Send Message</span>
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
                         </button>
+                    <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
                     </form>
                 </div>
             </div>
@@ -726,14 +718,14 @@
                 </div>
                 <div class="footer-social">
                     <a href="https://www.linkedin.com/in/mwaniki-lenymax-2716b6226" target="_blank"
-                        rel="noopener noreferrer" class="footer-social-link" title="LinkedIn">
-                        <i class="fab fa-linkedin-in"></i>
+                        rel="noopener noreferrer" class="footer-social-link" aria-label="LinkedIn" title="LinkedIn">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                     </a>
-                    <a href="https://github.com/Lenymax" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="GitHub">
-                        <i class="fab fa-github"></i>
+                    <a href="https://github.com/Lenymax" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitHub" title="GitHub">
+                        <i class="fab fa-github" aria-hidden="true"></i>
                     </a>
-                    <a href="mailto:mwaniki.lenymax@gmail.com" class="footer-social-link" title="Email">
-                        <i class="fas fa-envelope"></i>
+                    <a href="mailto:mwaniki.lenymax@gmail.com" class="footer-social-link" aria-label="Email" title="Email">
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
                     </a>
                 </div>
             </div>
