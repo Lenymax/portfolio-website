@@ -5,8 +5,48 @@ const AppState = {
     isLoaded: false
 };
 
+function hideLoaderScreen() {
+    const loader = document.getElementById('loader');
+    const percentEl = document.getElementById('loaderPercent');
+    if (percentEl) percentEl.textContent = '100%';
+    if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 500);
+    }
+}
+
+function initLoaderFallback() {
+    const percentEl = document.getElementById('loaderPercent');
+    let progress = 0;
+
+    const timer = setInterval(() => {
+        progress += 10;
+        if (percentEl) {
+            percentEl.textContent = `${Math.min(progress, 100)}%`;
+        }
+        if (progress >= 100) {
+            clearInterval(timer);
+            hideLoaderScreen();
+        }
+    }, 120);
+
+    // Safety net: never stay stuck on the loader past 2.5 seconds
+    setTimeout(() => {
+        clearInterval(timer);
+        hideLoaderScreen();
+    }, 2500);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initLoaderFallback();
     initializeApp();
+    generateParticles();
+});
+
+window.addEventListener('load', () => {
+    setTimeout(hideLoaderScreen, 400);
 });
 
 function initializeApp() {
@@ -64,7 +104,8 @@ function initNavigation() {
             const targetSection = document.querySelector(targetId);
 
             if (targetSection) {
-                const headerHeight = document.querySelector('.main-header').offsetHeight;
+                const header = document.querySelector('.main-header');
+                const headerHeight = header ? header.offsetHeight : 80;
                 const targetPosition = targetSection.offsetTop - headerHeight;
 
                 window.scrollTo({
@@ -80,11 +121,15 @@ function initNavigation() {
         });
     });
 
-    let ticking = false;                                        // one scroll update per frame
+    let ticking = false;
     window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
-        requestAnimationFrame(() => { handleScroll(); updateHeaderOnScroll(); ticking = false; });
+        requestAnimationFrame(() => {
+            handleScroll();
+            updateHeaderOnScroll();
+            ticking = false;
+        });
     }, { passive: true });
 }
 
@@ -159,8 +204,6 @@ function initFormHandlers() {
     }
 }
 
-// Where messages go. Create a free form at formspree.io (or web3forms.com) and paste its URL here,
-// e.g. 'https://formspree.io/f/abcdwxyz'. If left empty, the form opens the visitor's email app instead.
 const CONTACT_ENDPOINT = '';
 const CONTACT_EMAIL = 'mwaniki.lenymax@gmail.com';
 
@@ -168,11 +211,16 @@ async function handleFormSubmit(e) {
     e.preventDefault();
     const form = e.target;
     const status = document.getElementById('formStatus');
-    const say = (text, cls) => { if (status) { status.textContent = text; status.className = 'form-status ' + (cls || ''); } };
+    const say = (text, cls) => {
+        if (status) {
+            status.textContent = text;
+            status.className = 'form-status ' + (cls || '');
+        }
+    };
     const data = Object.fromEntries(new FormData(form));
-    if (data._gotcha) return;                                   // spam bots fill the hidden field
+    if (data._gotcha) return;
 
-    if (!CONTACT_ENDPOINT) {                                    // fallback: open the visitor's email app
+    if (!CONTACT_ENDPOINT) {
         const body = encodeURIComponent(`${data.message}\n\n— ${data.name} (${data.email})`);
         window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(data.subject || 'Portfolio enquiry')}&body=${body}`;
         say('Opening your email app to send the message…', 'ok');
@@ -182,7 +230,11 @@ async function handleFormSubmit(e) {
     if (btn) btn.disabled = true;
     say('Sending…');
     try {
-        const res = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+        const res = await fetch(CONTACT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: new FormData(form)
+        });
         if (!res.ok) throw new Error('bad status');
         say("Message sent. Thank you, I'll reply soon!", 'ok');
         form.reset();
@@ -201,11 +253,11 @@ function initMobileMenu() {
 
     document.addEventListener('click', (e) => {
         const navMenu = document.getElementById('navMenu');
-        const menuToggle = document.getElementById('menuToggle');
+        const toggleBtn = document.getElementById('menuToggle');
 
-        if (AppState.isMenuOpen && navMenu && menuToggle &&
+        if (AppState.isMenuOpen && navMenu && toggleBtn &&
             !navMenu.contains(e.target) &&
-            !menuToggle.contains(e.target)) {
+            !toggleBtn.contains(e.target)) {
             toggleMobileMenu();
         }
     });
@@ -243,13 +295,6 @@ function generateParticles() {
         particlesContainer.appendChild(particle);
     }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    generateParticles();
-});
-
-
-
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && AppState.isMenuOpen) toggleMobileMenu();
