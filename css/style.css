@@ -1,3 +1,9 @@
+/* Minimal base reset (replaces what the Tailwind CDN script used to inject) */
+img, svg { display: block; max-width: 100%; }
+button { background: transparent; border: 0; font: inherit; color: inherit; cursor: pointer; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, h4, p { margin: 0; }
+
 :root {
     --primary: #c084fc;
     --secondary: #a78bfa;
@@ -42,11 +48,6 @@
     --text-primary: #1f2937;
     --text-secondary: #4b5563;
     --text-muted: #9ca3af;
-}
-
-[dir="rtl"] {
-    direction: rtl;
-    text-align: right;
 }
 
 [dir="ltr"] {
@@ -318,7 +319,6 @@ img {
     align-items: center;
 }
 
-.lang-toggle,
 .theme-toggle,
 .menu-toggle {
     background: var(--bg-card);
@@ -334,7 +334,6 @@ img {
     font-size: 0.9rem;
 }
 
-.lang-toggle:hover,
 .theme-toggle:hover {
     background: var(--bg-hover);
     border-color: var(--primary);
@@ -1543,29 +1542,6 @@ img {
     transform: translateY(0);
 }
 
-[dir="rtl"] .timeline {
-    padding-inline-start: 2rem;
-    padding-inline-end: 0;
-}
-
-[dir="rtl"] .timeline::before {
-    left: auto;
-    right: 0;
-}
-
-[dir="rtl"] .timeline-marker {
-    left: auto;
-    right: -2.5rem;
-}
-
-[dir="rtl"] .timeline-content:hover {
-    transform: translateX(-10px);
-}
-
-[dir="rtl"] .contact-item:hover {
-    transform: translateX(-10px);
-}
-
 @media (max-width: 1024px) {
     .hero-container {
         grid-template-columns: 1fr;
@@ -1901,7 +1877,6 @@ img {
         gap: 0.5rem;
     }
 
-    .lang-toggle,
     .theme-toggle {
         padding: 0.5rem 0.8rem;
         font-size: 0.8rem;
@@ -2139,3 +2114,22 @@ img {
         font-size: 1.5rem;
     }
 }
+
+/* ===== Added: accessibility, photo, form status, reduced motion ===== */
+.skip-link { position: absolute; left: 12px; top: -48px; background: var(--primary); color: #0f172a; padding: 10px 16px; border-radius: 8px; z-index: 10000; font-weight: 700; text-decoration: none; transition: top .2s; }
+.skip-link:focus { top: 12px; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-status { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; color: var(--text-secondary); }
+.form-status.ok { color: var(--green); }
+.form-status.err { color: #fca5a5; }
+.profile-image img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.profile-image img + .profile-placeholder { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    .floating-particles { display: none; }
+}
+
+.skills-legend { margin-top: 2rem; text-align: center; color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; font-family: var(--font-code); }
+.skills-legend strong { color: var(--primary); }
+.skill-level { font-size: 0.85rem; letter-spacing: 0.02em; }
