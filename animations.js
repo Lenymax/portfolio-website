@@ -1,5 +1,9 @@
-//--------------animations.js-----------------
 function inView(element, callback, options = {}) {
+    if (!('IntersectionObserver' in window)) {
+        callback({ target: element, isIntersecting: true });
+        return () => {};
+    }
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -10,9 +14,10 @@ function inView(element, callback, options = {}) {
             }
         });
     }, {
-        threshold: options.amount || 0.1,
+        threshold: options.amount || 0.05,
         rootMargin: options.rootMargin || '0px'
     });
+
     observer.observe(element);
     return () => observer.unobserve(element);
 }
@@ -20,10 +25,11 @@ function inView(element, callback, options = {}) {
 function animateElement(element, props, options = {}) {
     if (typeof anime === 'undefined') return;
     const animeProps = {};
-    if (props.opacity) animeProps.opacity = props.opacity;
+    if (props.opacity !== undefined) animeProps.opacity = props.opacity;
     if (props.x !== undefined) animeProps.translateX = props.x;
     if (props.y !== undefined) animeProps.translateY = props.y;
-    if (props.scale) animeProps.scale = props.scale;
+    if (props.scale !== undefined) animeProps.scale = props.scale;
+
     return anime({
         targets: element,
         ...animeProps,
@@ -34,60 +40,91 @@ function animateElement(element, props, options = {}) {
 }
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Start as soon as the page structure is ready (was: wait for every font/CDN file to finish)
-document.addEventListener('DOMContentLoaded', initLoaderAnimation);
+let loaderFinished = false;
+
+function finishLoader(loader) {
+    if (loaderFinished) return;
+    loaderFinished = true;
+
+    if (loader) {
+        loader.style.opacity = '0';
+        loader.classList.add('hidden');
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 300);
+    }
+
+    initPageAnimations();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initLoaderAnimation();
+    // Hard safety net: never remain stuck on the loading screen
+    setTimeout(() => {
+        finishLoader(document.getElementById('loader'));
+    }, 2500);
+});
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        finishLoader(document.getElementById('loader'));
+    }, 600);
+});
 
 function initLoaderAnimation() {
     const loader = document.getElementById('loader');
     const loaderPercent = document.getElementById('loaderPercent');
-    if (!loader || !loaderPercent) return;
-    if (prefersReducedMotion || typeof anime === 'undefined') {   // no animation library or user prefers less motion
-        loader.classList.add('hidden');
+    if (!loader) return;
+
+    if (prefersReducedMotion || typeof anime === 'undefined') {
+        if (loaderPercent) loaderPercent.textContent = '100%';
+        finishLoader(loader);
         showFinalValues();
         return;
     }
 
     let progress = 0;
     const progressInterval = setInterval(() => {
-        progress += 25 + Math.random() * 25;
+        progress += 25 + Math.random() * 20;
         if (progress >= 100) {
             progress = 100;
             clearInterval(progressInterval);
+            if (loaderPercent) loaderPercent.textContent = '100%';
+
             setTimeout(() => {
-                if (typeof anime !== 'undefined') {
-                    anime({
-                        targets: loader,
-                        opacity: [1, 0],
-                        duration: 250,
-                        easing: 'easeInOutQuad',
-                        complete: () => {
-                            loader.classList.add('hidden');
-                            initPageAnimations();
-                        }
-                    });
-                } else {
-                    loader.classList.add('hidden');
-                    initPageAnimations();
-                }
+                anime({
+                    targets: loader,
+                    opacity: [1, 0],
+                    duration: 250,
+                    easing: 'easeInOutQuad',
+                    complete: () => finishLoader(loader)
+                });
             }, 100);
-        }
-        if (loaderPercent) {
+        } else if (loaderPercent) {
             loaderPercent.textContent = Math.floor(progress) + '%';
         }
     }, 60);
 }
 
 function initPageAnimations() {
+    if (typeof anime === 'undefined' || prefersReducedMotion) {
+        showFinalValues();
+        return;
+    }
+
     setTimeout(() => {
-        initHeroAnimations();
-        initSkillAnimations();
-        initTimelineAnimations();
-        initProjectAnimations();
-        initScrollAnimations();
-        initContactAnimations();
-        animateStats();
-        initParallax();
-    }, 300);
+        try {
+            initHeroAnimations();
+            initSkillAnimations();
+            initTimelineAnimations();
+            initProjectAnimations();
+            initContactAnimations();
+            animateStats();
+            initParallax();
+        } catch (err) {
+            showFinalValues();
+        }
+    }, 150);
 }
 
 function initHeroAnimations() {
@@ -102,8 +139,8 @@ function initHeroAnimations() {
             anime({
                 targets: { value: 0 },
                 value: originalText.length,
-                duration: 1500,
-                delay: 500,
+                duration: 1200,
+                delay: 300,
                 easing: 'easeInOutQuad',
                 update: function (anim) {
                     const length = Math.floor(anim.animatables[0].target.value);
@@ -115,7 +152,7 @@ function initHeroAnimations() {
                     cursor.textContent = '|';
                     cursor.style.animation = 'blink 1s infinite';
                     nameValue.appendChild(cursor);
-                    setTimeout(() => cursor.remove(), 2000);
+                    setTimeout(() => cursor.remove(), 1800);
                 }
             });
         }
@@ -125,10 +162,10 @@ function initHeroAnimations() {
     if (heroTitle) {
         anime({
             targets: heroTitle,
-            opacity: [0, 1],
-            translateX: [-30, 0],
-            delay: 800,
-            duration: 1000,
+            opacity: [0.3, 1],
+            translateX: [-20, 0],
+            delay: 500,
+            duration: 800,
             easing: 'easeOutExpo'
         });
     }
@@ -137,10 +174,10 @@ function initHeroAnimations() {
     if (heroDescription) {
         anime({
             targets: heroDescription,
-            opacity: [0, 1],
-            translateY: [20, 0],
-            delay: 1200,
-            duration: 1000,
+            opacity: [0.3, 1],
+            translateY: [15, 0],
+            delay: 700,
+            duration: 800,
             easing: 'easeOutExpo'
         });
     }
@@ -149,10 +186,10 @@ function initHeroAnimations() {
     if (heroButtons.length > 0) {
         anime({
             targets: heroButtons,
-            opacity: [0, 1],
-            scale: [0.8, 1],
-            delay: anime.stagger(100, { start: 1500 }),
-            duration: 800,
+            opacity: [0.5, 1],
+            scale: [0.92, 1],
+            delay: anime.stagger(100, { start: 900 }),
+            duration: 600,
             easing: 'easeOutBack'
         });
     }
@@ -161,11 +198,10 @@ function initHeroAnimations() {
     if (socialIcons.length > 0) {
         anime({
             targets: socialIcons,
-            opacity: [0, 1],
-            scale: [0, 1],
-            rotate: [180, 0],
-            delay: anime.stagger(100, { start: 2000 }),
-            duration: 800,
+            opacity: [0.5, 1],
+            scale: [0.8, 1],
+            delay: anime.stagger(80, { start: 1100 }),
+            duration: 600,
             easing: 'easeOutBack'
         });
     }
@@ -174,48 +210,43 @@ function initHeroAnimations() {
     if (profileImage) {
         anime({
             targets: profileImage,
-            opacity: [0, 1],
-            scale: [0.8, 1],
-            rotate: [180, 0],
-            delay: 1000,
-            duration: 1500,
-            easing: 'easeOutElastic(1, .8)'
+            opacity: [0.5, 1],
+            scale: [0.9, 1],
+            delay: 600,
+            duration: 900,
+            easing: 'easeOutExpo'
         });
 
         profileImage.addEventListener('mouseenter', () => {
             anime({
                 targets: profileImage,
-                scale: [1, 1.1],
-                rotate: [0, 5],
-                duration: 500,
-                easing: 'easeOutElastic(1, .8)'
+                scale: 1.06,
+                duration: 350,
+                easing: 'easeOutQuad'
             });
         });
 
         profileImage.addEventListener('mouseleave', () => {
             anime({
                 targets: profileImage,
-                scale: [1.1, 1],
-                rotate: [5, 0],
-                duration: 500,
-                easing: 'easeOutElastic(1, .8)'
+                scale: 1,
+                duration: 350,
+                easing: 'easeOutQuad'
             });
         });
     }
 
     const badges = document.querySelectorAll('.floating-badge');
-    if (badges.length > 0) {
-        badges.forEach((badge, index) => {
-            anime({
-                targets: badge,
-                opacity: [0, 1],
-                scale: [0, 1],
-                delay: 1500 + (index * 200),
-                duration: 800,
-                easing: 'easeOutBack'
-            });
+    badges.forEach((badge, index) => {
+        anime({
+            targets: badge,
+            opacity: [0.5, 1],
+            scale: [0.9, 1],
+            delay: 900 + (index * 150),
+            duration: 600,
+            easing: 'easeOutBack'
         });
-    }
+    });
 }
 
 function initSkillAnimations() {
@@ -223,47 +254,33 @@ function initSkillAnimations() {
     if (!skillsSection) return;
 
     const skillItems = skillsSection.querySelectorAll('.skill-item');
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const skillItem = entry.target;
-                const progressBar = skillItem.querySelector('.skill-progress');
-                const percent = parseInt(skillItem.getAttribute('data-percent') || 0);
+    skillItems.forEach(item => {
+        const progressBar = item.querySelector('.skill-progress');
+        const percent = parseInt(item.getAttribute('data-percent') || 0);
+        if (!progressBar) return;
 
-                if (progressBar && typeof anime !== 'undefined') {
-                    anime({
-                        targets: progressBar,
-                        width: ['0%', percent + '%'],
-                        duration: 2000,
-                        easing: 'easeOutExpo',
-                        delay: 300
-                    });
-                }
-                observer.unobserve(skillItem);
+        inView(item, () => {
+            if (typeof anime !== 'undefined') {
+                anime({
+                    targets: progressBar,
+                    width: ['0%', percent + '%'],
+                    duration: 1200,
+                    easing: 'easeOutExpo',
+                    delay: 150
+                });
+            } else {
+                progressBar.style.width = percent + '%';
             }
-        });
-    }, { threshold: 0.5 });
-
-    skillItems.forEach(item => observer.observe(item));
+        }, { amount: 0.2 });
+    });
 }
 
 function initTimelineAnimations() {
     const timelineItems = document.querySelectorAll('.timeline-item');
     timelineItems.forEach((item, index) => {
         inView(item, () => {
-            if (typeof anime !== 'undefined') {
-                anime({
-                    targets: item,
-                    opacity: [0, 1],
-                    translateX: [-50, 0],
-                    delay: index * 150,
-                    duration: 1000,
-                    easing: 'easeOutExpo'
-                });
-            } else {
-                animateElement(item, { opacity: [0, 1], x: [-50, 0] }, { duration: 0.8, delay: index * 0.1 });
-            }
-        }, { amount: 0.3 });
+            animateElement(item, { opacity: [0.4, 1], x: [-25, 0] }, { duration: 0.7, delay: index * 0.12 });
+        }, { amount: 0.15 });
     });
 }
 
@@ -271,68 +288,20 @@ function initProjectAnimations() {
     const projectCards = document.querySelectorAll('.project-card');
     projectCards.forEach((card, index) => {
         inView(card, () => {
-            if (typeof anime !== 'undefined') {
-                anime({
-                    targets: card,
-                    opacity: [0, 1],
-                    translateY: [50, 0],
-                    scale: [0.9, 1],
-                    delay: index * 100,
-                    duration: 1000,
-                    easing: 'easeOutExpo'
-                });
-            } else {
-                animateElement(card, { opacity: [0, 1], y: [50, 0], scale: [0.9, 1] }, { duration: 0.8, delay: index * 0.1 });
-            }
-        }, { amount: 0.2 });
+            animateElement(card, { opacity: [0.4, 1], y: [25, 0], scale: [0.96, 1] }, { duration: 0.7, delay: index * 0.08 });
+        }, { amount: 0.1 });
 
         card.addEventListener('mouseenter', () => {
             if (typeof anime !== 'undefined') {
-                anime({ targets: card, scale: [1, 1.02], duration: 300, easing: 'easeOutQuad' });
+                anime({ targets: card, scale: 1.02, duration: 250, easing: 'easeOutQuad' });
             }
         });
 
         card.addEventListener('mouseleave', () => {
             if (typeof anime !== 'undefined') {
-                anime({ targets: card, scale: [1.02, 1], duration: 300, easing: 'easeOutQuad' });
+                anime({ targets: card, scale: 1, duration: 250, easing: 'easeOutQuad' });
             }
         });
-    });
-}
-
-function initScrollAnimations() {
-    const sections = document.querySelectorAll('.section');
-    sections.forEach(section => {
-        inView(section, () => {
-            const sectionHeader = section.querySelector('.section-header');
-            if (sectionHeader && typeof anime !== 'undefined') {
-                anime({
-                    targets: sectionHeader,
-                    opacity: [0, 1],
-                    translateY: [-20, 0],
-                    duration: 600,
-                    easing: 'easeOutExpo'
-                });
-            }
-        }, { amount: 0.2 });
-    });
-
-    const cards = document.querySelectorAll('.card, .project-card, .contact-item');
-    cards.forEach((card, index) => {
-        inView(card, () => {
-            if (typeof anime !== 'undefined') {
-                anime({
-                    targets: card,
-                    opacity: [0, 1],
-                    translateY: [30, 0],
-                    delay: index * 30,
-                    duration: 500,
-                    easing: 'easeOutExpo'
-                });
-            } else {
-                animateElement(card, { opacity: [0, 1], y: [50, 0] }, { duration: 0.6, delay: index * 0.05 });
-            }
-        }, { amount: 0.2 });
     });
 }
 
@@ -345,14 +314,16 @@ function animateStats() {
                 anime({
                     targets: { value: 0 },
                     value: target,
-                    duration: 2000,
+                    duration: 1400,
                     easing: 'easeOutExpo',
                     update: function (anim) {
                         stat.textContent = Math.floor(anim.animatables[0].target.value);
                     }
                 });
+            } else {
+                stat.textContent = target;
             }
-        }, { amount: 0.5 });
+        }, { amount: 0.2 });
     });
 }
 
@@ -361,12 +332,12 @@ function initContactAnimations() {
     contactItems.forEach(item => {
         item.addEventListener('mouseenter', () => {
             if (typeof anime !== 'undefined') {
-                anime({ targets: item, scale: [1, 1.02], duration: 200, easing: 'easeOutQuad' });
+                anime({ targets: item, scale: 1.02, duration: 200, easing: 'easeOutQuad' });
             }
         });
         item.addEventListener('mouseleave', () => {
             if (typeof anime !== 'undefined') {
-                anime({ targets: item, scale: [1.02, 1], duration: 200, easing: 'easeOutQuad' });
+                anime({ targets: item, scale: 1, duration: 200, easing: 'easeOutQuad' });
             }
         });
     });
@@ -381,24 +352,19 @@ function initParallax() {
         if (!ticking) {
             window.requestAnimationFrame(() => {
                 const scrolled = window.pageYOffset;
-                const parallaxSpeed = 0.3;
-                const maxOffset = 100;
-                const offset = Math.min(scrolled * parallaxSpeed, maxOffset);
-
-                if (profileImage) {
-                    profileImage.style.transform = `translateY(${offset}px)`;
-                }
+                const offset = Math.min(scrolled * 0.25, 80);
+                profileImage.style.transform = `translateY(${offset}px)`;
 
                 const gridBg = document.querySelector('.code-grid-bg');
                 if (gridBg) {
-                    gridBg.style.transform = `translateY(${scrolled * 0.2}px)`;
+                    gridBg.style.transform = `translateY(${scrolled * 0.15}px)`;
                 }
 
                 ticking = false;
             });
             ticking = true;
         }
-    });
+    }, { passive: true });
 }
 
 function initSmoothScroll() {
@@ -412,22 +378,14 @@ function initSmoothScroll() {
             const targetSection = document.querySelector(targetId);
 
             if (targetSection) {
-                const headerHeight = document.querySelector('.main-header').offsetHeight;
+                const header = document.querySelector('.main-header');
+                const headerHeight = header ? header.offsetHeight : 80;
                 const targetPosition = targetSection.offsetTop - headerHeight;
 
-                if (typeof anime !== 'undefined') {
-                    anime({
-                        targets: window,
-                        scrollTop: targetPosition,
-                        duration: 800,
-                        easing: 'easeInOutQuad'
-                    });
-                } else {
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
             }
         });
     });
@@ -453,16 +411,18 @@ function initSmoothScroll() {
                 }
             }
         });
-    });
+    }, { passive: true });
 }
 
 window.Animations = {
     initParallax,
     initSmoothScroll
 };
-// Fallback so numbers and skill bars still show real values without animation (reduced motion / CDN blocked)
+
 function showFinalValues() {
-    document.querySelectorAll('.stat-number[data-count]').forEach(el => { el.textContent = el.getAttribute('data-count'); });
+    document.querySelectorAll('.stat-number[data-count]').forEach(el => {
+        el.textContent = el.getAttribute('data-count');
+    });
     document.querySelectorAll('.skill-item').forEach(item => {
         const p = item.getAttribute('data-percent') || 0;
         const bar = item.querySelector('.skill-progress');
