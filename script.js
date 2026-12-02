@@ -1,301 +1,149 @@
-const AppState = {
-    currentTheme: 'dark',
-    currentSection: 'home',
-    isMenuOpen: false,
-    isLoaded: false
+const PortfolioApp = {
+    theme: localStorage.getItem('portfolio-theme') || 'dark',
+    menuOpen: false
 };
 
-function hideLoaderScreen() {
-    const loader = document.getElementById('loader');
-    const percentEl = document.getElementById('loaderPercent');
-    if (percentEl) percentEl.textContent = '100%';
-    if (loader) {
-        loader.classList.add('hidden');
-        setTimeout(() => {
-            loader.style.display = 'none';
-        }, 500);
-    }
-}
-
-function initLoaderFallback() {
-    const percentEl = document.getElementById('loaderPercent');
-    let progress = 0;
-
-    const timer = setInterval(() => {
-        progress += 10;
-        if (percentEl) {
-            percentEl.textContent = `${Math.min(progress, 100)}%`;
-        }
-        if (progress >= 100) {
-            clearInterval(timer);
-            hideLoaderScreen();
-        }
-    }, 120);
-
-    // Safety net: never stay stuck on the loader past 2.5 seconds
-    setTimeout(() => {
-        clearInterval(timer);
-        hideLoaderScreen();
-    }, 2500);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-    initLoaderFallback();
-    initializeApp();
-    generateParticles();
-});
-
-window.addEventListener('load', () => {
-    setTimeout(hideLoaderScreen, 400);
-});
-
-function initializeApp() {
-    loadPreferences();
-    initTheme();
+    applyTheme(PortfolioApp.theme);
     initNavigation();
-    initScrollEffects();
-    initFormHandlers();
-    initMobileMenu();
-    updateThemeUI();
-    AppState.isLoaded = true;
-}
+    initRevealObserver();
+    initProjectFilters();
+    initContactForm();
+    spawnQuantSymbols();
+});
 
-function loadPreferences() {
-    const savedTheme = localStorage.getItem('portfolio-theme');
-    if (savedTheme) AppState.currentTheme = savedTheme;
-}
-
-function initTheme() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-        themeToggle.addEventListener('click', toggleTheme);
-    }
-    setTheme(AppState.currentTheme);
-}
-
-function toggleTheme() {
-    const newTheme = AppState.currentTheme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    localStorage.setItem('portfolio-theme', newTheme);
-}
-
-function setTheme(theme) {
-    AppState.currentTheme = theme;
+function applyTheme(theme) {
+    PortfolioApp.theme = theme;
     document.body.setAttribute('data-theme', theme);
-    updateThemeUI();
-}
-
-function updateThemeUI() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-        const icon = themeToggle.querySelector('i');
-        if (icon) {
-            icon.className = AppState.currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-        }
+    localStorage.setItem('portfolio-theme', theme);
+    const icon = document.querySelector('#themeToggle i');
+    if (icon) {
+        icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
     }
 }
 
 function initNavigation() {
-    const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
-    navLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            applyTheme(PortfolioApp.theme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener('click', () => {
+            PortfolioApp.menuOpen = !PortfolioApp.menuOpen;
+            navMenu.classList.toggle('active', PortfolioApp.menuOpen);
+            menuToggle.classList.toggle('active', PortfolioApp.menuOpen);
+            menuToggle.setAttribute('aria-expanded', String(PortfolioApp.menuOpen));
+        });
+    }
+
+    document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+        link.addEventListener('click', e => {
             e.preventDefault();
-            const targetId = link.getAttribute('href');
-            const targetSection = document.querySelector(targetId);
+            const target = document.querySelector(link.getAttribute('href'));
+            if (!target) return;
+            const headerOffset = document.getElementById('header')?.offsetHeight || 72;
+            window.scrollTo({ top: target.offsetTop - headerOffset, behavior: 'smooth' });
 
-            if (targetSection) {
-                const header = document.querySelector('.main-header');
-                const headerHeight = header ? header.offsetHeight : 80;
-                const targetPosition = targetSection.offsetTop - headerHeight;
-
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-
-                updateActiveNavLink(link);
-                if (AppState.isMenuOpen) {
-                    toggleMobileMenu();
-                }
+            if (PortfolioApp.menuOpen && navMenu && menuToggle) {
+                PortfolioApp.menuOpen = false;
+                navMenu.classList.remove('active');
+                menuToggle.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
             }
         });
     });
 
-    let ticking = false;
+    const header = document.getElementById('header');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
     window.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-            handleScroll();
-            updateHeaderOnScroll();
-            ticking = false;
+        if (header) header.classList.toggle('scrolled', window.scrollY > 30);
+
+        const pos = window.scrollY + 140;
+        sections.forEach(sec => {
+            if (pos >= sec.offsetTop && pos < sec.offsetTop + sec.offsetHeight) {
+                const id = sec.getAttribute('id');
+                navLinks.forEach(l => l.classList.toggle('active', l.dataset.section === id));
+            }
         });
     }, { passive: true });
 }
 
-function handleScroll() {
-    const sections = document.querySelectorAll('section[id]');
-    const scrollPosition = window.scrollY + 100;
-
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute('id');
-
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            AppState.currentSection = sectionId;
-            updateActiveNavLink(null, sectionId);
-        }
-    });
-}
-
-function updateActiveNavLink(clickedLink, sectionId = null) {
-    const navLinks = document.querySelectorAll('.nav-link');
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (clickedLink && link === clickedLink) {
-            link.classList.add('active');
-        } else if (sectionId) {
-            const linkSection = link.getAttribute('data-section');
-            if (linkSection === sectionId) {
-                link.classList.add('active');
-            }
-        }
-    });
-}
-
-function updateHeaderOnScroll() {
-    const header = document.querySelector('.main-header');
-    if (!header) return;
-
-    if (window.scrollY > 50) {
-        header.classList.add('scrolled');
-    } else {
-        header.classList.remove('scrolled');
-    }
-}
-
-function initScrollEffects() {
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
+function initRevealObserver() {
+    const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('visible');
+
+            // Animate competency bars when skills section enters viewport
+            entry.target.querySelectorAll('.skill-row[data-percent]').forEach(row => {
+                const fill = row.querySelector('.bar-fill');
+                if (fill) fill.style.width = row.dataset.percent + '%';
+            });
+
+            observer.unobserve(entry.target);
         });
-    }, observerOptions);
+    }, { threshold: 0.12 });
 
-    const fadeElements = document.querySelectorAll('.fade-in');
-    fadeElements.forEach(element => observer.observe(element));
-
-    const sections = document.querySelectorAll('.section');
-    sections.forEach(section => observer.observe(section));
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
 }
 
-function initFormHandlers() {
-    const contactForm = document.getElementById('contactForm');
-    if (contactForm) {
-        contactForm.addEventListener('submit', handleFormSubmit);
-    }
-}
+function initProjectFilters() {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.model-card');
 
-const CONTACT_ENDPOINT = '';
-const CONTACT_EMAIL = 'mwaniki.lenymax@gmail.com';
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
 
-async function handleFormSubmit(e) {
-    e.preventDefault();
-    const form = e.target;
-    const status = document.getElementById('formStatus');
-    const say = (text, cls) => {
-        if (status) {
-            status.textContent = text;
-            status.className = 'form-status ' + (cls || '');
-        }
-    };
-    const data = Object.fromEntries(new FormData(form));
-    if (data._gotcha) return;
-
-    if (!CONTACT_ENDPOINT) {
-        const body = encodeURIComponent(`${data.message}\n\n— ${data.name} (${data.email})`);
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(data.subject || 'Portfolio enquiry')}&body=${body}`;
-        say('Opening your email app to send the message…', 'ok');
-        return;
-    }
-    const btn = form.querySelector('button[type="submit"]');
-    if (btn) btn.disabled = true;
-    say('Sending…');
-    try {
-        const res = await fetch(CONTACT_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Accept': 'application/json' },
-            body: new FormData(form)
+            cards.forEach(card => {
+                const match = filter === 'all' || card.dataset.category === filter;
+                card.classList.toggle('hidden-card', !match);
+            });
         });
-        if (!res.ok) throw new Error('bad status');
-        say("Message sent. Thank you, I'll reply soon!", 'ok');
-        form.reset();
-    } catch (err) {
-        say(`Could not send. Please email me at ${CONTACT_EMAIL}.`, 'err');
-    } finally {
-        if (btn) btn.disabled = false;
-    }
-}
-
-function initMobileMenu() {
-    const menuToggle = document.getElementById('menuToggle');
-    if (menuToggle) {
-        menuToggle.addEventListener('click', toggleMobileMenu);
-    }
-
-    document.addEventListener('click', (e) => {
-        const navMenu = document.getElementById('navMenu');
-        const toggleBtn = document.getElementById('menuToggle');
-
-        if (AppState.isMenuOpen && navMenu && toggleBtn &&
-            !navMenu.contains(e.target) &&
-            !toggleBtn.contains(e.target)) {
-            toggleMobileMenu();
-        }
     });
 }
 
-function toggleMobileMenu() {
-    AppState.isMenuOpen = !AppState.isMenuOpen;
-    const navMenu = document.getElementById('navMenu');
-    const menuToggle = document.getElementById('menuToggle');
+function spawnQuantSymbols() {
+    const container = document.getElementById('quantSymbols');
+    if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    if (navMenu) {
-        navMenu.classList.toggle('active', AppState.isMenuOpen);
-    }
-
-    if (menuToggle) {
-        menuToggle.classList.toggle('active', AppState.isMenuOpen);
-        menuToggle.setAttribute('aria-expanded', String(AppState.isMenuOpen));
-    }
-}
-
-function generateParticles() {
-    const particlesContainer = document.getElementById('particles');
-    if (!particlesContainer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const codeSymbols = ['{', '}', '[', ']', '(', ')', '<', '>', '/', '*', '=', '+', '-', ';', ':', '&', '|', '%', '$', '#', '@'];
-    const particleCount = 20;
-
-    for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.textContent = codeSymbols[Math.floor(Math.random() * codeSymbols.length)];
-        particle.style.left = Math.random() * 100 + '%';
-        particle.style.animationDelay = Math.random() * 15 + 's';
-        particle.style.animationDuration = (10 + Math.random() * 10) + 's';
-        particlesContainer.appendChild(particle);
+    const symbols = ['∑', 'σ²', 'μ', '∫', 'λ', 'E[X]', 'VaR', 'R²', 'β', 'χ²', 'PD', 'NPV'];
+    for (let i = 0; i < 16; i++) {
+        const span = document.createElement('span');
+        span.className = 'q-symbol';
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = `${Math.random() * 96}%`;
+        span.style.animationDelay = `${Math.random() * 14}s`;
+        span.style.animationDuration = `${14 + Math.random() * 10}s`;
+        container.appendChild(span);
     }
 }
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && AppState.isMenuOpen) toggleMobileMenu();
-});
+function initContactForm() {
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+    if (!form) return;
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        if (data._gotcha) return;
+
+        const body = encodeURIComponent(`${data.message}\n\n— ${data.name} (${data.email})`);
+        window.location.href = `mailto:mwaniki.lenymax@gmail.com?subject=${encodeURIComponent(data.subject)}&body=${body}`;
+
+        if (status) {
+            status.textContent = 'Opening your email client to send inquiry...';
+            status.className = 'form-status ok';
+        }
+    });
+}
